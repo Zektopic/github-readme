@@ -3,13 +3,14 @@ name: Get Top Followers
 permissions:
   contents: write
 
+# Manual only: this README has no top-followers section to update, and the owner
+# is an organization, which has no follower list in the API.
 on:
-  push:
-    branches:
-      - main
-  schedule:
-    - cron: '0 22 * * *'
   workflow_dispatch:
+    inputs:
+      user:
+        description: GitHub user (not an organization) whose followers to list
+        required: true
 
 jobs:
   top-followers:
@@ -24,9 +25,9 @@ jobs:
         run: pip install requests
       - name: Update README
         env:
-          REPO_OWNER: ${{ github.repository_owner }}
+          FOLLOWED_USER: ${{ inputs.user }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python src/getTopFollowers.py "$REPO_OWNER" "$GH_TOKEN" README.md
+        run: python src/getTopFollowers.py "$FOLLOWED_USER" "$GH_TOKEN" README.md
       - name: Commit changes
         run: |
           git config --local user.email "action@github.com"
