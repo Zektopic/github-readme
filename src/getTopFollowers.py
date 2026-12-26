@@ -63,7 +63,11 @@ query {{
 }}
 '''
         response = requests.post(f"https://api.github.com/graphql", json.dumps({ "query": query }), headers = headers)
-        res = response.json()["data"]["user"]["followers"]
+        result = response.json()
+        user = (result.get("data") or {}).get("user")
+        if user is None:
+            sys.exit(f"Could not read the followers of {handle}: {result.get('errors') or result}")
+        res = user["followers"]
         for follower in res["nodes"]:
             following = follower["following"]["totalCount"]
             repoCount = follower["repositories"]["totalCount"]
